@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login OTP</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #0f172a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: #1e293b;
+      padding: 30px;
+      border-radius: 12px;
+      width: 350px;
+      color: white;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      border: none;
+      border-radius: 8px;
+      background: #38bdf8;
+      color: black;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0ea5e9;
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <div class="container">
+    <h2>Login OTP</h2>
+
+    <!-- INPUT EMAIL -->
+    <input type="email" id="email" placeholder="Masukkan Email">
+
+    <!-- INPUT OTP -->
+    <input type="text" id="otp" placeholder="Masukkan OTP" style="display:none;">
+
+    <!-- BUTTON -->
+    <button id="btnKirim" onclick="kirimOTP()">Kirim OTP</button>
+    <button onclick="verifikasiOTP()" id="btnVerif" style="display:none;">Verifikasi OTP</button>
+  </div>
+
+  <script>
+    let otpServer = "";
+    let timer = 60;
+    let interval;
+
+    async function kirimOTP() {
+      const email = document.getElementById("email").value;
+      const btn = document.getElementById("btnKirim");
+
+      const res = await fetch("http://localhost:5000/kirim-otp", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ email })
+      });
+
+      const data = await res.json();
+
+      if (data.otp) {
+        alert("OTP telah dikirim ke email " + email);
+
+        otpServer = data.otp;
+
+        document.getElementById("otp").style.display = "block";
+        document.getElementById("btnVerif").style.display = "block";
+
+        // 🔥 mulai cooldown
+        startCooldown();
+      } else {
+        alert("Gagal kirim OTP");
+      }
+    }
+
+    function startCooldown() {
+      const btn = document.getElementById("btnKirim");
+
+      timer = 60;
+      btn.disabled = true;
+      btn.style.background = "red";
+
+      btn.innerText = `Kirim ulang dalam ${timer} detik`;
+
+      interval = setInterval(() => {
+        timer--;
+        btn.innerText = `Kirim ulang dalam ${timer} detik`;
+
+        if (timer <= 0) {
+          clearInterval(interval);
+          btn.disabled = false;
+          btn.style.background = "#38bdf8";
+          btn.innerText = "Kirim OTP";
+        }
+      }, 1000);
+    }
+
+    function verifikasiOTP() {
+      const otpInput = document.getElementById("otp").value;
+
+      if (otpInput === otpServer) {
+        alert("Login berhasil ✅");
+        window.location.href = "dashboard.html";
+      } else {
+        alert("OTP salah ❌");
+      }
+    }
+  </script>
+
+</body>
+
+</html>
